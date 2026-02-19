@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>최종 합격 판정 프로그램</title>
+    <style>
+        /* 간단한 결과 표시용 스타일 */
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f4f7f6; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        .status { font-size: 1.5rem; font-weight: bold; margin-top: 10px; }
+        .pass { color: #2ecc71; }
+        .fail { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>합격 여부 결과</h2>
+        <div id="result-display" class="status">판정 중...</div>
+    </div>
+
+    <script>
+        /**
+         * [엣지 포인트] 
+         * 로직을 함수로 분리하여 재사용성과 가독성을 높인 부분
+         */
+        function checkPassStatus(score, attendance, isSubmitted) {
+            // 상수 설정 (유지보수 편하게)
+            const STANDARDS = {
+                MIN_SCORE: 70,
+                EXCELLENT_SCORE: 90,
+                MIN_ATTENDANCE: 80
+            };
+
+            const isExcellent = score >= STANDARDS.EXCELLENT_SCORE;
+            const isRegularPass = score >= STANDARDS.MIN_SCORE && attendance >= STANDARDS.MIN_ATTENDANCE;
+
+            if (isSubmitted && (isExcellent || isRegularPass)) {
+                return { passed: true, message: " 최종 합격입니다!" };
+            } else {
+                let reason = !isSubmitted ? "과제 미제출" : "성적/출석 기준 미달";
+                return { passed: false, message: ` 불합격 (${reason})` };
+            }
+        }
+
+        // 테스트 데이터 입력
+        const myScore = 88;
+        const myAttendance = 75;
+        const mySubmission = true;
+
+        // 결과 계산 및 화면 출력
+        const result = checkPassStatus(myScore, myAttendance, mySubmission);
+        const displayDiv = document.getElementById('result-display');
+        
+        displayDiv.innerText = result.message;
+        displayDiv.classList.add(result.passed ? 'pass' : 'fail');
+
+        // 콘솔에서도 확인 할수 잇겟함
+        console.log("판정 결과:", result);
+    </script>
+</body>
+</html>
