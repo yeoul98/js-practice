@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>최종 합격 판정 프로그램</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f4f7f6; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; width: 320px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-size: 0.9rem; color: #666; margin-bottom: 5px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        button:hover { background-color: #2980b9; }
+        .status { font-size: 1.2rem; font-weight: bold; margin-top: 20px; min-height: 1.5rem; }
+        .pass { color: #2ecc71; }
+        .fail { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>합격 판정기</h2>
+        
+        <div class="input-group">
+            <label>시험 점수 (0~100)</label>
+            <input type="number" id="input-score" placeholder="점수 입력">
+        </div>
+        
+        <div class="input-group">
+            <label>출석률 (%)</label>
+            <input type="number" id="input-attendance" placeholder="출석률 입력">
+        </div>
+
+        <button onclick="handleJudge()">결과 확인하기</button>
+
+        <div id="result-display" class="status"></div>
+    </div>
+
+    <script>
+        // 판정 함수 (순수 로직 분리)
+        function checkPassStatus(score, attendance, isSubmitted) {
+            const STANDARDS = {
+                MIN_SCORE: 70,
+                EXCELLENT_SCORE: 90,
+                MIN_ATTENDANCE: 80
+            };
+
+            const isExcellent = score >= STANDARDS.EXCELLENT_SCORE;
+            const isRegularPass = score >= STANDARDS.MIN_SCORE && attendance >= STANDARDS.MIN_ATTENDANCE;
+
+            if (isSubmitted && (isExcellent || isRegularPass)) {
+                return { passed: true, message: " 최종 합격이다뤼!" };
+            } else {
+                let reason = !isSubmitted ? "과제 미제출" : "성적/출석 기준 미달";
+                return { passed: false, message: `불합격 (${reason})` };
+            }
+        }
+
+        // 버튼 클릭 시 실행되는 함수 (UI 연결)
+        function handleJudge() {
+            // HTML 입력창에서 값 가져오기
+            const score = Number(document.getElementById('input-score').value);
+            const attendance = Number(document.getElementById('input-attendance').value);
+            const isSubmitted = true; // 과제 제출은 기본 true로 가정
+
+            const result = checkPassStatus(score, attendance, isSubmitted);
+            const displayDiv = document.getElementById('result-display');
+            
+            // 화면 결과 업데이트
+            displayDiv.innerText = result.message;
+            displayDiv.className = 'status ' + (result.passed ? 'pass' : 'fail');
+        }
+    </script>
+</body>
+</html>
